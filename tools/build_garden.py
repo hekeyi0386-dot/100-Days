@@ -6,7 +6,7 @@
 For every day n it writes assets/dayNN-sketch.webp (ink on transparent) and
 assets/dayNN-photo.webp, then regenerates data.js. Titles / captions are read
 from captions.json (optional): {"3": {"title": "...", "caption": "..."}}.
-Existing outputs are kept; pass --rebuild to re-encode everything. Site settings
+Existing outputs are kept; pass --rebuild to re-encode everything, or --squares to re-cut only the photo squares (after editing tools/framing.json). Site settings
 (start date, constellations) live in config.js, which this script never touches.
 """
 import hashlib, json, os, re, sys
@@ -59,13 +59,31 @@ def flower_head(ink, size=384):
     return out
 
 
-def square_photo(photo, size=640):
-    """The colour picture as a plain square (the same crop the round head uses, so the circle sits exactly inside it)."""
+def load_framing():
+    """tools/framing.json: {day: [cx, cy, size]}. The part of the photograph that the day's sketch shows, as a square:
+    its centre as a fraction of the photo's width and height, and its side as a fraction of the photo's shorter side.
+    The photograph itself is never cropped on disk; only the square the garden shows is cut from it."""
+    p = os.path.join(ROOT, "tools", "framing.json")
+    return {int(k): v for k, v in json.load(open(p)).items() if not str(k).startswith("_")} if os.path.exists(p) else {}
+
+
+def frame_box(w, h, frame=None):
+    m = min(w, h)
+    if frame is None:                                           # no measurement: the old default, centred across and a touch above centre
+        return ((w - m) // 2, int((h - m) * 0.4), m)
+    cx, cy, size = frame[:3]; s = max(8, min(m, round(size * m)))
+    x0 = min(max(0, round(cx * w - s / 2)), w - s); y0 = min(max(0, round(cy * h - s / 2)), h - s)
+    return (x0, y0, s)
+
+
+def square_photo(photo, size=640, frame=None):
+    """The colour picture as a plain square (the same square the round head uses, so the circle sits exactly inside it)."""
     im = photo.convert("RGB")
-    w, h = im.size; m = min(w, h)
-    top = int((h - m) * 0.4)                                    # a touch above centre; subjects sit high
-    im = im.crop(((w - m) // 2, top, (w - m) // 2 + m, top + m))
-    if m < size:
+    if frame is not None and len(frame) > 3 and frame[3]:       # a few photographs were turned 90 degrees when the sketch was drawn: rot = clockwise degrees
+        im = im.rotate(-frame[3], expand=True)
+    x0, y0, s = frame_box(*im.size, frame)
+    im = im.crop((x0, y0, x0 + s, y0 + s))
+    if s < size:
         return im.resize((size, size), Image.LANCZOS).filter(ImageFilter.UnsharpMask(radius=1.6, percent=60, threshold=2))
     return im.resize((size, size), Image.LANCZOS)
 
@@ -74,7 +92,7 @@ def tag(path):
     return hashlib.md5(open(path, "rb").read()).hexdigest()[:8]
 
 
-def main(folder, rebuild=False):
+def main(folder, rebuild=False, resquare=False):
     found = {}
     for f in os.listdir(folder):
         m = PAT.match(f)
@@ -88,6 +106,7 @@ def main(folder, rebuild=False):
         caps = json.load(open(cp, encoding="utf8"))
 
     os.makedirs(os.path.join(ROOT, "assets"), exist_ok=True)
+    framing = load_framing()
     entries = []
     for d in days:
         s_out = f"assets/day{d:02d}-sketch.webp"
@@ -102,8 +121,8 @@ def main(folder, rebuild=False):
             flower_head(Image.open(os.path.join(ROOT, s_out))).save(os.path.join(ROOT, t_out), quality=88, method=6, alpha_quality=100)
         sq_out = f"assets/squares/day{d:02d}.webp"
         os.makedirs(os.path.join(ROOT, "assets", "squares"), exist_ok=True)
-        if rebuild or not os.path.exists(os.path.join(ROOT, sq_out)):
-            square_photo(Image.open(os.path.join(ROOT, p_out))).save(os.path.join(ROOT, sq_out), quality=84, method=6)
+        if rebuild or resquare or not os.path.exists(os.path.join(ROOT, sq_out)):
+            square_photo(Image.open(os.path.join(ROOT, p_out)), frame=framing.get(d)).save(os.path.join(ROOT, sq_out), quality=84, method=6)
         c = caps.get(str(d), {})
         entries.append({
             "day": d,
@@ -112,6 +131,7 @@ def main(folder, rebuild=False):
             "photo": f"{p_out}?v={tag(os.path.join(ROOT, p_out))}",
             "head": f"{t_out}?v={tag(os.path.join(ROOT, t_out))}",
             "square": f"{sq_out}?v={tag(os.path.join(ROOT, sq_out))}",
+            **({"frame": framing[d]} if d in framing else {}),
             "caption": c.get("caption", ""),
         })
 
@@ -129,4 +149,4 @@ def main(folder, rebuild=False):
 
 if __name__ == "__main__":
     args = [a for a in sys.argv[1:] if not a.startswith("--")]
-    main(args[0] if args else "S for Sketches；P for Photos", rebuild="--rebuild" in sys.argv)
+    main(args[0] if args else "S for Sketches；P for Photos", rebuild="--rebuild" in sys.argv, resquare="--squares" in sys.argv)

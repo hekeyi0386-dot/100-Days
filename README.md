@@ -110,3 +110,7 @@ The `#hint` element is a small warm pop-up (title + one line + ×). `showHint("g
 ## Two ways to move
 
 Mouse / Trackpad: drag, scroll, click. Keyboard: Explore ↑ forward · ↓ back · ← → turn (keys combine); Bird's eye ↑ ↓ ← → pan across the whole field, scroll to zoom. Keys are held state read once per frame with dt (`applyKeys` in CameraController.js). The pop-up and first page show both methods and follow the active view.
+
+## Photo framing
+
+Each sketch is a re-framed part of its photograph, so each day's colour square is cut by `tools/framing.json` (`[cx, cy, size, rot]`; see the `_notes` key there) instead of one centred crop. `tools/find_framing.py` suggests windows by matching each sketch's ink to the photo's edges; the final values were set by eye. After editing the file: `python3 tools/build_garden.py "S for Sketches；P for Photos" --squares`. The original photos are never changed. Day 61 is flagged (its sketch does not match its photo) and keeps the old default crop.
