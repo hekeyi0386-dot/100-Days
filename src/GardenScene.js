@@ -94,12 +94,13 @@ export class GardenScene {
     };
     this.controller.onSwipeHint = () => this.showCoach();
     this.controller.onActivity = () => this.armIdle();                       // moving about never hides the instruction: it is closed by hand, or after 10 s
-    document.querySelector("#hint-x").addEventListener("click", () => this.hideHint());
+    document.querySelector("#hint-x").addEventListener("click", () => { this.hideHint(); this.armIdle(); });   // closed by hand: the 30 s start over
     // The idle reminder has done its job the moment the visitor moves again: any input fades it out at once.
     // (The instruction shown on entering a view is different: it stays until closed by hand, or its timeout.)
     const resumed = (e) => {
-      if (this.hintKind !== "idle" || this.hint.classList.contains("gone")) return;
       if (e.type === "pointermove" && e.pointerType === "mouse" && !e.movementX && !e.movementY) return;   // a pointer that did not really move
+      this.armIdle();                                                       // any input: the 30 s of quiet start again
+      if (this.hintKind !== "idle" || this.hint.classList.contains("gone")) return;
       this.hideHint(true);
     };
     for (const t of ["pointermove", "pointerdown", "wheel", "keydown", "touchstart"]) addEventListener(t, resumed, { passive: true, capture: true });
@@ -118,7 +119,7 @@ export class GardenScene {
 
   armIdle() {
     clearTimeout(this.idleTimer);
-    this.idleTimer = setTimeout(() => { if (this.current || this.intro.open) return this.armIdle(); this.showHint("idle"); }, 10000);   // 10 s with no mouse, trackpad, scroll or key
+    this.idleTimer = setTimeout(() => { if (this.current || this.intro.open) return this.armIdle(); this.showHint("idle"); }, 30000);   // 30 s in a row with no mouse, trackpad, scroll, touch or key
   }
 
   pick(clientX, clientY) {
@@ -319,8 +320,9 @@ export class GardenScene {
   showHint(kind) {
     this.hintKind = kind; clearTimeout(this.hintFade); this.hint.classList.remove("quick");
     document.querySelector("#hint-title").textContent = kind === "idle" ? "Still here? A gentle reminder" : "How to explore";
-    if (this.hint.classList.contains("gone")) { void this.hint.offsetWidth; this.hint.classList.remove("gone"); }   // (already showing: just keep it, and restart its 10 s)
-    this.hintFade = setTimeout(() => this.hideHint(), 10000);
+    if (this.hint.classList.contains("gone")) { void this.hint.offsetWidth; this.hint.classList.remove("gone"); }   // (already showing: keep it as it is)
+    // the instruction shown on entering a view fades by itself after 10 s; the idle reminder stays until the visitor moves again or closes it
+    if (kind !== "idle") this.hintFade = setTimeout(() => this.hideHint(), 10000);
   }
   hideHint(quick = false) {
     clearTimeout(this.hintFade);

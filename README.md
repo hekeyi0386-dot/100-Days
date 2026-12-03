@@ -118,3 +118,5 @@ Each sketch is a re-framed part of its photograph, so each day's colour square i
 > Naming: the three views are shown as **Ground View**, **Bird's-Eye View** and **Overview**. The names in code (`walk`, `overview`, `top`) are unchanged on purpose.
 
 The idle reminder is lighter than the one shown on entering a view: any mouse move, click, scroll, drag, touch or key press fades it out at once (`hideHint(true)`); the entering-a-view instruction keeps its × and its 10 s timeout.
+
+Idle reminder timing: it appears after 30 s in a row without input, stays until the visitor moves again or presses its ×, and the 30 s then start over. The instruction shown when a view opens keeps its 10 s auto-dismiss.
