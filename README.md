@@ -25,14 +25,14 @@ You are a butterfly entering the garden. Every flower holds one day; where you l
   full-colour photograph (solid, not translucent, drawn above everything else, with the flowers that stood in front of it faded away); on the right
   the day's sketch as the panel's main picture, with the date, the note and previous / next. The flower stays awake in colour for as long as you stay on the page, counted top right ("3 of 44 flowers awake") and lit gold on the timeline; **a refresh starts every flower as a black-and-white sketch again** (nothing is stored). "reset" (hover the counter) lets the garden sleep again.
   There is no pollen after a click; only hovering stirs a little.
-- **Bird's eye** *(the way in)* – high above, slightly tilted, the whole field at once; every picture face-up. Days still to come are pale hollow silhouettes.
+- **Overview** *(the way in; internally `top`)* – high above, slightly tilted, the whole field at once; every picture face-up. Days still to come are pale hollow silhouettes.
   It is a real place to explore: **scroll / pinch** draws nearer or further (anchored to the pointer, bounded: never so near the composition
   breaks, never so far it is unreadable), **drag / two-finger swipe / arrow keys / Shift+scroll** drift across the field (bounded too).
-  Choosing "Bird's eye" again re-frames the whole field.
-- **Overview** – standing on a hill: up, pulled back, looking diagonally across the garden.
-- **Explore** – on the ground, at the height of the flowers: one day at a time.
+  Choosing "Overview" again re-frames the whole field.
+- **Bird's-Eye View** *(internally `overview`)* – standing on a hill: up, pulled back, looking diagonally across the garden.
+- **Ground View** *(internally `walk`)* – on the ground, at the height of the flowers: one day at a time.
 One camera eases between designed viewpoints (`CameraController.js`); click any flower from any view to descend into that
-day, and "Back to the garden" returns you to the view you left. `Esc` steps back to the bird's eye. Vertical control stays limited:
+day, and "Back to the garden" returns you to the view you left. `Esc` steps back to the Overview. Vertical control stays limited:
 `Shift`/`Alt` + scroll, or dragging up/down, lifts the camera a little while exploring.
 
 ## Controls
@@ -55,7 +55,7 @@ day, and "Back to the garden" returns you to the view you left. `Esc` steps back
 | `FlowerField.js` | maps the day data onto `Flower`s, instanced stems / leaves / shadows / seedlings, lazy texture loading |
 | `Flower.js` | one flower: stem, leaves, round picture head, hover animation |
 | `CameraController.js` | the three views (presets + eased transitions), scroll walking, parallax, drag, fly-to-flower |
-| `ViewSwitcher.js` | the Explore / Overview / Bird's eye control |
+| `ViewSwitcher.js` | the Ground View / Bird's-Eye View / Overview control |
 | `Terrain.js`, `Atmosphere.js` | ground, hills, sky, light, fog, grass, floating motes |
 | `DayOverlay.js`, `ProgressIndicator.js` | the day panel and the timeline (HTML, outside the 3D scene) |
 
@@ -109,8 +109,10 @@ The `#hint` element is a small warm pop-up (title + one line + ×). `showHint("g
 
 ## Two ways to move
 
-Mouse / Trackpad: drag, scroll, click. Keyboard: Explore ↑ forward · ↓ back · ← → turn (keys combine); Bird's eye ↑ ↓ ← → pan across the whole field, scroll to zoom. Keys are held state read once per frame with dt (`applyKeys` in CameraController.js). The pop-up and first page show both methods and follow the active view.
+Mouse / Trackpad: drag, scroll, click. Keyboard: Ground View and Bird's-Eye View ↑ forward · ↓ back · ← → turn (keys combine); Overview ↑ ↓ ← → pan across the whole field, scroll to zoom. Keys are held state read once per frame with dt (`applyKeys` in CameraController.js). The pop-up and first page show both methods and follow the active view.
 
 ## Photo framing
 
 Each sketch is a re-framed part of its photograph, so each day's colour square is cut by `tools/framing.json` (`[cx, cy, size, rot]`; see the `_notes` key there) instead of one centred crop. `tools/find_framing.py` suggests windows by matching each sketch's ink to the photo's edges; the final values were set by eye. After editing the file: `python3 tools/build_garden.py "S for Sketches；P for Photos" --squares`. The original photos are never changed. Day 61 is flagged (its sketch does not match its photo) and keeps the old default crop.
+
+> Naming: the three views are shown as **Ground View**, **Bird's-Eye View** and **Overview**. The names in code (`walk`, `overview`, `top`) are unchanged on purpose.

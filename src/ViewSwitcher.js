@@ -1,6 +1,6 @@
-/* Three quiet words in a corner: Explore · Overview · Bird's eye.  (keys 1 / 2 / 3)
+/* Three quiet words in a corner: Ground View · Bird's-Eye View · Overview.  (keys 1 / 2 / 3)
  * It only reports a choice; the camera decides how to travel. */
-export const VIEW_LABELS = { walk: "Explore", overview: "Overview", top: "Bird’s eye" };
+export const VIEW_LABELS = { walk: "Ground View", overview: "Bird’s-Eye View", top: "Overview" };
 
 export class ViewSwitcher {
   constructor(onPick) {

@@ -148,7 +148,7 @@ export class GardenScene {
   }
 
   /* The instruction, in two equal parts: Mouse / Trackpad, and Keyboard, each describing exactly what happens in the active view.
-   * (Overview moves like Explore: the same drag, scroll and keys.) */
+   * (The Bird's-Eye View moves like the Ground View: the same drag, scroll and keys.) */
   dirHtml(view, coarse = false) {
     const ln = (...parts) => `<span class="ln">${parts.join(" ")}</span>`;                     // one sentence, one line
     const grp = (name, ...lines) => `<span class="grp"><em>${name}</em><span class="grp-t">${lines.join("")}</span></span>`;
