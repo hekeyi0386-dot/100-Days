@@ -95,6 +95,14 @@ export class GardenScene {
     this.controller.onSwipeHint = () => this.showCoach();
     this.controller.onActivity = () => this.armIdle();                       // moving about never hides the instruction: it is closed by hand, or after 10 s
     document.querySelector("#hint-x").addEventListener("click", () => this.hideHint());
+    // The idle reminder has done its job the moment the visitor moves again: any input fades it out at once.
+    // (The instruction shown on entering a view is different: it stays until closed by hand, or its timeout.)
+    const resumed = (e) => {
+      if (this.hintKind !== "idle" || this.hint.classList.contains("gone")) return;
+      if (e.type === "pointermove" && e.pointerType === "mouse" && !e.movementX && !e.movementY) return;   // a pointer that did not really move
+      this.hideHint(true);
+    };
+    for (const t of ["pointermove", "pointerdown", "wheel", "keydown", "touchstart"]) addEventListener(t, resumed, { passive: true, capture: true });
     this.overlay.onClose = () => this.closeDay();
     this.overlay.onPrev = () => this.step(-1);
     this.overlay.onNext = () => this.step(1);
@@ -309,12 +317,16 @@ export class GardenScene {
 
   /* the instruction as a small pop-up: "guide" when we arrive, "idle" as a gentle reminder after a quiet while */
   showHint(kind) {
-    this.hintKind = kind; clearTimeout(this.hintFade);
+    this.hintKind = kind; clearTimeout(this.hintFade); this.hint.classList.remove("quick");
     document.querySelector("#hint-title").textContent = kind === "idle" ? "Still here? A gentle reminder" : "How to explore";
     if (this.hint.classList.contains("gone")) { void this.hint.offsetWidth; this.hint.classList.remove("gone"); }   // (already showing: just keep it, and restart its 10 s)
     this.hintFade = setTimeout(() => this.hideHint(), 10000);
   }
-  hideHint() { clearTimeout(this.hintFade); this.hint.classList.add("gone"); }
+  hideHint(quick = false) {
+    clearTimeout(this.hintFade);
+    this.hint.classList.toggle("quick", quick);                          // a quick, soft fade for the idle reminder
+    this.hint.classList.add("gone");
+  }
 
   updateAwake() {
     const n = [...this.visits.set].filter((d) => this.field.byDay.get(d) && this.field.byDay.get(d).hasImage).length;

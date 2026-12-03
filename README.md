@@ -116,3 +116,5 @@ Mouse / Trackpad: drag, scroll, click. Keyboard: Ground View and Bird's-Eye View
 Each sketch is a re-framed part of its photograph, so each day's colour square is cut by `tools/framing.json` (`[cx, cy, size, rot]`; see the `_notes` key there) instead of one centred crop. `tools/find_framing.py` suggests windows by matching each sketch's ink to the photo's edges; the final values were set by eye. After editing the file: `python3 tools/build_garden.py "S for Sketches；P for Photos" --squares`. The original photos are never changed. Day 61 is flagged (its sketch does not match its photo) and keeps the old default crop.
 
 > Naming: the three views are shown as **Ground View**, **Bird's-Eye View** and **Overview**. The names in code (`walk`, `overview`, `top`) are unchanged on purpose.
+
+The idle reminder is lighter than the one shown on entering a view: any mouse move, click, scroll, drag, touch or key press fades it out at once (`hideHint(true)`); the entering-a-view instruction keeps its × and its 10 s timeout.

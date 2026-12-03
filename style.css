@@ -471,3 +471,6 @@ body.intro-open .hint,body.coaching .hint,body.focusing .hint{opacity:0;pointer-
   .intro-card:has(.intro-alt.open) .intro-guide .ln{line-height:1.35}
 }
 @media (max-height:720px){.intro-card:has(.intro-alt.open) .intro-lede{display:none}.intro-card:has(.intro-alt.open) .intro-cta{margin-top:10px}}
+
+/* the idle reminder leaves quickly (but not abruptly) as soon as the visitor moves again */
+.hint.gone.quick{transition:opacity .28s ease,transform .28s ease,visibility 0s .28s}
