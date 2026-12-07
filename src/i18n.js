@@ -1,6 +1,6 @@
 /* English / 中文. English is what the HTML says; the dictionary below holds both, so one button can switch the whole garden.
  * Static text carries data-i18n="key" (text), data-i18n-html (markup), data-i18n-title (tooltip) or data-i18n-aria (label).
- * Text made by the scripts asks for t("key", { vars }). The choice is remembered in this browser (its own small key; it is
+ * Text made by the scripts asks for t("key", { vars }). English is the default; the choice is remembered in this browser (its own small key; it is
  * not part of the garden's progress, so Reset Garden leaves it alone). */
 const KEY = "keyis-garden:lang";
 
@@ -53,14 +53,14 @@ const D = {
     "timeline.aria": "一百天", "garden.aria": "花园",
     "canvas.aria": "一座 3D 花园，一百朵花，每天一朵",
     "back": "回到花园", "prev": "上一天", "next": "下一天", "prev.aria": "上一天", "next.aria": "下一天",
-    "day": "第 {n} 天", "day.walk": "走到第 {n} 天", "all.days": "全部 {n} <i>天</i>",
+    "day": "第 {n} 天", "day.walk": "走到第 {n} 天", "all.days": "一百<i>天</i>",
     "awake": "已唤醒 {n} / {m} 朵花", "tag.soon": "尚未到来", "sketch.alt": "第 {n} 天的素描",
     "lang.label": "English", "lang.aria": "切换为英文",
     "intro.kicker": "Keyi 的花园",
     "intro.h1": "你是一只蝴蝶，<br><em>飞进了我的花园。</em>",
     "intro.l1": "每一朵花里，都装着我某一天的一个画面。",
     "intro.l2": "慢慢地飘，停在呼唤你的那几朵上，<br>你落下的地方，花园便会苏醒成彩色。",
-    "intro.go": "飞进花园", "intro.alt": "不想当蝴蝶？",
+    "intro.go": "探索花园", "intro.alt": "不想当蝴蝶？",
     "intro.dust": "你也可以化作一粒微尘，在花园里飘游。", "intro.dust.go": "化作微尘",
     "g.mouse": "鼠标 / 触控板", "g.keys": "键盘", "g.touch": "触屏",
     "h.around": "拖动，在花园里四处移动", "h.zoom": "滚动缩放", "h.click": "点击，唤醒花朵",
@@ -76,7 +76,7 @@ const D = {
 };
 
 let lang = "en";
-try { const s = localStorage.getItem(KEY); lang = s === "zh" || s === "en" ? s : /^zh/i.test(navigator.language || "") ? "zh" : "en"; } catch { /* private mode: English */ }
+try { const s = localStorage.getItem(KEY); lang = s === "zh" ? "zh" : "en"; }   /* English unless the visitor has chosen 中文 */ catch { /* private mode: English */ }
 const listeners = [];
 
 export const getLang = () => lang;
