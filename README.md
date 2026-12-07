@@ -120,3 +120,7 @@ Each sketch is a re-framed part of its photograph, so each day's colour square i
 The idle reminder is lighter than the one shown on entering a view: any mouse move, click, scroll, drag, touch or key press fades it out at once (`hideHint(true)`); the entering-a-view instruction keeps its × and its 10 s timeout.
 
 Idle reminder timing: it appears after 30 s in a row without input, stays until the visitor moves again or presses its ×, and the 30 s then start over. The instruction shown when a view opens keeps its 10 s auto-dismiss.
+
+## 中文 / English
+
+`src/i18n.js` holds both languages (English is what the HTML says). Static text carries `data-i18n*` attributes, scripts call `t("key")`, dates use the locale (`2026年8月25日`). The 中文 / English button sits at the top right of the first page and of the garden; the choice is remembered in the browser (`keyis-garden:lang`, separate from the garden's progress, so Reset Garden keeps it). With no saved choice a Chinese browser gets Chinese. The Chinese face is LXGW WenKai (a soft hand-written Kai), cut down to the characters used with `tools/subset_cjk.py` into `fonts/GardenKai-Regular.ttf` (see `fonts/GardenKai-NOTICE.txt`); Latin letters keep Mystery Quest / Comic Neue. Chinese day titles and captions in `captions.json` work as they are; run the subset script again so their characters are in the font file.

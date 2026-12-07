@@ -26,6 +26,7 @@ import { readVisitorMode, writeVisitorMode } from "./Visitor.js";
 import { Intro } from "./Intro.js";
 import { tOfZ, zOfT } from "./layout.js";
 import { clamp, lerp, pad3, smoothstep } from "./utils.js";
+import { t, apply, onLang, toggleLang, formatDate, controlsHtml, introGuideHtml } from "./i18n.js";
 
 export class GardenScene {
   constructor({ canvas, data, config }) {
@@ -58,7 +59,7 @@ export class GardenScene {
     this.overlay = new DayOverlay();
     this.timeline = new ProgressIndicator(this.total, this.filled, (d) => this.walkToDay(d));
     this.tag = document.querySelector("#tag");
-    if (matchMedia("(pointer:coarse)").matches) document.querySelector("#hint-text").innerHTML = this.dirHtml("coarse-walk");
+    if (matchMedia("(pointer:coarse)").matches) document.querySelector("#hint-text").innerHTML = controlsHtml("walk", true);
     this.hint = document.querySelector("#hint");
     this.raycaster = new THREE.Raycaster();
     this.current = null; this.last = performance.now(); this.frames = 0; this.slow = 0; this.t = 0;
@@ -69,7 +70,7 @@ export class GardenScene {
     this.setVisitorMode(this.visitorMode);                                    // the choice made earlier this session, else the butterfly
     this.intro = new Intro({ onEnter: (mode) => this.enterGarden(mode), startOpen: this.visitorMode === "dust" }); if (deepLink) this.intro.skip();
     this.visits.onChange = () => this.updateAwake();
-    this.bindExits(); this.guardLeaving(); this.bindArrows();
+    this.bindExits(); this.guardLeaving(); this.bindArrows(); this.bindLang();
     this.updateAwake();
 
     this.bind(); this.resize(); this.armIdle();
@@ -81,7 +82,7 @@ export class GardenScene {
     let d = null;
     if (e && e.date) { const [y, m, dd] = e.date.split("-").map(Number); d = new Date(y, m - 1, dd); }
     else if (this.config.startDate) { const [y, m, dd] = this.config.startDate.split("-").map(Number); d = new Date(y, m - 1, dd + day - 1); }
-    return d ? d.toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" }) : "";
+    return d ? formatDate(d) : "";
   }
 
   /* ---------- input ---------- */
@@ -158,21 +159,6 @@ export class GardenScene {
 
   /* The instruction, in two equal parts: Mouse / Trackpad, and Keyboard, each describing exactly what happens in the active view.
    * (The Bird's-Eye View moves like the Ground View: the same drag, scroll and keys.) */
-  dirHtml(view, coarse = false) {
-    const ln = (...parts) => `<span class="ln">${parts.join(" ")}</span>`;                     // one sentence, one line
-    const grp = (name, ...lines) => `<span class="grp"><em>${name}</em><span class="grp-t">${lines.join("")}</span></span>`;
-    const A = (k) => `<b>${k}</b>`;
-    if (view === "coarse-walk") return grp("Touch", ln("Swipe up/down to move front/back"), ln("Tap a flower to wake it"));
-    if (view === "top") return coarse
-      ? grp("Touch", ln("Drag to move around the garden"), ln("Pinch to zoom"), ln("Tap a flower to wake it"))
-      : grp("Mouse / Trackpad", ln("Drag to move around the garden"), ln("Scroll to zoom"), ln("Click to wake the flowers"))
-        + grp("Keyboard", ln(A("&uarr; &darr; &larr; &rarr;"), "move around the garden"), ln("Scroll to zoom"));
-    return coarse
-      ? grp("Touch", ln("Drag left/right to turn"), ln("Swipe up/down to move front/back"), ln("Tap a flower to wake it"))
-      : grp("Mouse / Trackpad", ln("Drag left/right to turn"), ln("Drag up/down to raise or lower your view"), ln("Scroll to move front/back"), ln("Click to wake the flowers"))
-        + grp("Keyboard", ln(A("&uarr; &darr;"), "move front/back"), ln(A("&larr; &rarr;"), "turn left/right"));
-  }
-
   /* the little arrow pad glows while its key is held (and for a beat on a drag or a wheel turn in that direction) */
   bindArrows() {
     const pad = document.querySelector("#hint .dpad"), keys = {};
@@ -191,17 +177,7 @@ export class GardenScene {
 
   // the hint speaks in the visitor's own terms (a butterfly flutters and lands; a speck of dust drifts and settles)
   writeHint() {
-    const coarse = matchMedia("(pointer:coarse)").matches, dust = this.visitorMode === "dust";
-    const t = dust ? {
-      walk: coarse ? "Swipe to drift deeper \u00b7 tap a flower to settle" : "Scroll to drift deeper \u00b7 hover a flower \u00b7 click to settle",
-      overview: coarse ? "Swipe to drift along the garden \u00b7 tap a flower to settle" : "Scroll to drift along the garden \u00b7 click a flower to settle",
-      top: coarse ? "Drag to move left/right \u00b7 pinch to move front/back \u00b7 tap a flower to wake it" : "Drag to move left/right, scroll to move front/back, click to wake it.",
-    } : {
-      walk: coarse ? "Swipe to flutter deeper \u00b7 tap a flower to land" : "Scroll to flutter deeper \u00b7 hover to visit a flower \u00b7 click to land",
-      overview: coarse ? "Swipe to glide along the garden \u00b7 tap a flower to land" : "Scroll to glide along the garden \u00b7 click a flower to land",
-      top: coarse ? "Drag to move left/right \u00b7 pinch to move front/back \u00b7 tap a flower to wake it" : "Drag to move left/right, scroll to move front/back, click to wake it.",
-    };
-    document.querySelector("#hint-text").innerHTML = this.dirHtml(this.hintView || "top", coarse);
+    document.querySelector("#hint-text").innerHTML = controlsHtml(this.hintView || "top", matchMedia("(pointer:coarse)").matches);
   }
 
   // up high the haze steps back, so the whole field stays crisp
@@ -265,10 +241,10 @@ export class GardenScene {
     const dist = f.headPos.distanceTo(this.camera.position), rpx = (f.R / dist) / Math.tan(THREE.MathUtils.degToRad(this.camera.fov / 2)) * (innerHeight / 2) * 1.17;
     if (tag.dataset.day !== String(f.day)) {
       tag.dataset.day = String(f.day);
-      tag.querySelector(".t-day").textContent = "Day " + pad3(f.day);
+      tag.querySelector(".t-day").textContent = t("day", { n: pad3(f.day) });
       tag.querySelector(".t-date").textContent = this.dateOf(f.day);
       const title = f.entry && f.entry.title;
-      tag.querySelector(".t-title").textContent = f.hasImage ? (title ? `“${title}”` : "") : "Still to come";
+      tag.querySelector(".t-title").textContent = f.hasImage ? (title ? `“${title}”` : "") : t("tag.soon");
     }
     let x = (v.x * 0.5 + 0.5) * innerWidth + rpx + 14, y = (-v.y * 0.5 + 0.5) * innerHeight;
     tag.classList.add("show");
@@ -319,7 +295,7 @@ export class GardenScene {
   /* the instruction as a small pop-up: "guide" when we arrive, "idle" as a gentle reminder after a quiet while */
   showHint(kind) {
     this.hintKind = kind; clearTimeout(this.hintFade); this.hint.classList.remove("quick");
-    document.querySelector("#hint-title").textContent = kind === "idle" ? "Still here? A gentle reminder" : "How to explore";
+    document.querySelector("#hint-title").textContent = t(kind === "idle" ? "hint.idle" : "hint.title");
     if (this.hint.classList.contains("gone")) { void this.hint.offsetWidth; this.hint.classList.remove("gone"); }   // (already showing: keep it as it is)
     // the instruction shown on entering a view fades by itself after 10 s; the idle reminder stays until the visitor moves again or closes it
     if (kind !== "idle") this.hintFade = setTimeout(() => this.hideHint(), 10000);
@@ -333,7 +309,7 @@ export class GardenScene {
   updateAwake() {
     const n = [...this.visits.set].filter((d) => this.field.byDay.get(d) && this.field.byDay.get(d).hasImage).length;
     const el = document.querySelector("#awake"); el.hidden = n === 0;
-    document.querySelector("#awake-n").textContent = n === 1 ? `1 of ${this.filled.length} flowers awake` : `${n} of ${this.filled.length} flowers awake`;
+    document.querySelector("#awake-n").textContent = t("awake", { n, m: this.filled.length });
     this.timeline.setVisited(this.visits.set);
   }
 
@@ -367,6 +343,20 @@ export class GardenScene {
       if (this.visits.size === 0 && !inGarden) return;                  // the prelude, nothing explored yet: leave freely
       e.preventDefault(); e.returnValue = "";                          // the browser shows its own wording
     });
+  }
+
+  /* English / 中文: one button on the first page, one in the garden's corner */
+  bindLang() {
+    document.querySelectorAll(".lang").forEach((b) => b.addEventListener("click", () => toggleLang()));
+    apply();
+    onLang(() => {
+      document.querySelector("#intro-guide").innerHTML = introGuideHtml();
+      this.writeHint(); document.querySelector("#hint-title").textContent = t(this.hintKind === "idle" ? "hint.idle" : "hint.title");
+      this.updateAwake(); this.timeline.relabel();
+      delete this.tag.dataset.day;                                         // the label under the pointer is written again
+      if (this.current) this.overlay.relabel(this.current.entry, this.dateOf(this.current.day));
+    });
+    document.querySelector("#intro-guide").innerHTML = introGuideHtml();
   }
 
   bindExits() {

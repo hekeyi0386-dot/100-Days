@@ -7,55 +7,57 @@
 <meta name="description" content="A garden grown from 100 everyday observations: one flower, one frame, one day.">
 <link rel="preload" href="fonts/MysteryQuest-Regular.ttf" as="font" type="font/ttf" crossorigin>
 <link rel="preload" href="fonts/ComicNeue-Regular.ttf" as="font" type="font/ttf" crossorigin>
-<link rel="stylesheet" href="style.css?v=202612030717">
+<link rel="stylesheet" href="style.css?v=202612072216">
 <script type="importmap">
 {
   "imports": {
     "three": "./vendor/three.module.js?v=187",
     "./vendor/three.core.js": "./vendor/three.core.js?v=187",
-    "./src/utils.js": "./src/utils.js?v=202612030717",
-    "./src/layout.js": "./src/layout.js?v=202612030717",
-    "./src/Terrain.js": "./src/Terrain.js?v=202612030717",
-    "./src/Atmosphere.js": "./src/Atmosphere.js?v=202612030717",
-    "./src/Flower.js": "./src/Flower.js?v=202612030717",
-    "./src/FlowerField.js": "./src/FlowerField.js?v=202612030717",
-    "./src/CameraController.js": "./src/CameraController.js?v=202612030717",
-    "./src/DayOverlay.js": "./src/DayOverlay.js?v=202612030717",
-    "./src/ProgressIndicator.js": "./src/ProgressIndicator.js?v=202612030717",
-    "./src/ViewSwitcher.js": "./src/ViewSwitcher.js?v=202612030717",
-    "./src/Pollen.js": "./src/Pollen.js?v=202612030717",
-    "./src/Visits.js": "./src/Visits.js?v=202612030717",
-    "./src/Butterfly.js": "./src/Butterfly.js?v=202612030717",
-    "./src/Intro.js": "./src/Intro.js?v=202612030717",
-    "./src/Dust.js": "./src/Dust.js?v=202612030717",
-    "./src/Visitor.js": "./src/Visitor.js?v=202612030717",
-    "./src/GardenScene.js": "./src/GardenScene.js?v=202612030717"
+    "./src/utils.js": "./src/utils.js?v=202612072216",
+    "./src/i18n.js": "./src/i18n.js?v=202612072216",
+    "./src/layout.js": "./src/layout.js?v=202612072216",
+    "./src/Terrain.js": "./src/Terrain.js?v=202612072216",
+    "./src/Atmosphere.js": "./src/Atmosphere.js?v=202612072216",
+    "./src/Flower.js": "./src/Flower.js?v=202612072216",
+    "./src/FlowerField.js": "./src/FlowerField.js?v=202612072216",
+    "./src/CameraController.js": "./src/CameraController.js?v=202612072216",
+    "./src/DayOverlay.js": "./src/DayOverlay.js?v=202612072216",
+    "./src/ProgressIndicator.js": "./src/ProgressIndicator.js?v=202612072216",
+    "./src/ViewSwitcher.js": "./src/ViewSwitcher.js?v=202612072216",
+    "./src/Pollen.js": "./src/Pollen.js?v=202612072216",
+    "./src/Visits.js": "./src/Visits.js?v=202612072216",
+    "./src/Butterfly.js": "./src/Butterfly.js?v=202612072216",
+    "./src/Intro.js": "./src/Intro.js?v=202612072216",
+    "./src/Dust.js": "./src/Dust.js?v=202612072216",
+    "./src/Visitor.js": "./src/Visitor.js?v=202612072216",
+    "./src/GardenScene.js": "./src/GardenScene.js?v=202612072216"
   }
 }
 </script>
 </head>
 <body>
-<canvas id="gl" aria-label="A 3D garden of 100 flowers, one for each day"></canvas>
+<canvas id="gl" aria-label="A 3D garden of 100 flowers, one for each day" data-i18n-aria="canvas.aria"></canvas>
 <div class="veil" aria-hidden="true"></div>
 
 <header class="title">
-  <h1>Keyi's Garden</h1>
-  <p>100 days of frames</p>
+  <h1 data-i18n="title.name">Keyi's Garden</h1>
+  <p data-i18n="title.sub">100 days of frames</p>
 </header>
 <div class="topright" id="topright">
-  <nav class="exits" id="exits" aria-label="Garden">
-    <button type="button" class="exit" id="go-home" title="Back to the beginning, keeping the flowers you have woken">Home</button>
+  <nav class="exits" id="exits" aria-label="Garden" data-i18n-aria="garden.aria">
+    <button type="button" class="exit" id="go-home" title="Back to the beginning, keeping the flowers you have woken" data-i18n="home" data-i18n-title="home.tip">Home</button>
     <span class="exit-sep" aria-hidden="true"></span>
-    <button type="button" class="exit quiet" id="go-reset" title="Start the whole garden again">Reset Garden</button>
+    <button type="button" class="exit quiet" id="go-reset" title="Start the whole garden again" data-i18n="reset" data-i18n-title="reset.tip">Reset Garden</button>
   </nav>
+  <button type="button" class="lang" id="lang-garden" data-i18n="lang.label" data-i18n-aria="lang.aria" aria-label="Switch to Chinese">中文</button>
   <p class="nowday" id="nowday" aria-live="polite"></p>
   <p class="awake" id="awake" hidden><span id="awake-n"></span></p>
 </div>
 <div class="confirm" id="confirm" hidden>
   <div class="confirm-card" role="alertdialog" aria-modal="true" aria-labelledby="confirm-q">
-    <h2 id="confirm-q">Restart the garden?</h2>
-    <p>Your current garden progress will be reset.</p>
-    <div class="confirm-row"><button type="button" id="confirm-cancel">Cancel</button><button type="button" id="confirm-ok" class="ok">Reset Garden</button></div>
+    <h2 id="confirm-q" data-i18n="confirm.q">Restart the garden?</h2>
+    <p data-i18n="confirm.p">Your current garden progress will be reset.</p>
+    <div class="confirm-row"><button type="button" id="confirm-cancel" data-i18n="cancel">Cancel</button><button type="button" id="confirm-ok" class="ok" data-i18n="reset">Reset Garden</button></div>
   </div>
 </div>
 <div class="butterfly" id="butterfly" aria-hidden="true"></div>
@@ -63,18 +65,18 @@
 
 <div class="hint gone" id="hint" role="status" aria-live="polite">
   <span class="dpad" aria-hidden="true"><i data-k="ArrowUp">&uarr;</i><i data-k="ArrowLeft">&larr;</i><i data-k="ArrowDown">&darr;</i><i data-k="ArrowRight">&rarr;</i></span>
-  <div class="hint-body"><b class="hint-title" id="hint-title">How to explore</b><span id="hint-text" class="dir-lines"></span></div>
-  <button type="button" class="hint-x" id="hint-x" aria-label="Dismiss">&times;</button>
+  <div class="hint-body"><b class="hint-title" id="hint-title" data-i18n="hint.title">How to explore</b><span id="hint-text" class="dir-lines"></span></div>
+  <button type="button" class="hint-x" id="hint-x" aria-label="Dismiss" data-i18n-aria="hint.x">&times;</button>
 </div>
-<p class="coach" id="coach" role="status" aria-live="polite"><span class="coach-glyph" aria-hidden="true"><i></i></span><span>To turn your view, click and drag left or right.</span></p>
+<p class="coach" id="coach" role="status" aria-live="polite"><span class="coach-glyph" aria-hidden="true"><i></i></span><span data-i18n="coach">To turn your view, click and drag left or right.</span></p>
 
-<nav class="views" id="views" aria-label="Camera view">
-  <button data-view="walk" title="Walk through the garden at flower height (1)">Ground View</button>
-  <button data-view="overview" title="Move through the garden from above (2)">Bird&rsquo;s-Eye View</button>
-  <button data-view="top" title="See all 100 days at once (3)">Overview</button>
+<nav class="views" id="views" aria-label="Camera view" data-i18n-aria="views.aria">
+  <button data-view="walk" title="Walk through the garden at flower height (1)" data-i18n="view.walk" data-i18n-title="view.walk.tip">Ground View</button>
+  <button data-view="overview" title="Move through the garden from above (2)" data-i18n="view.overview" data-i18n-title="view.overview.tip">Bird&rsquo;s-Eye View</button>
+  <button data-view="top" title="See all 100 days at once (3)" data-i18n="view.top" data-i18n-title="view.top.tip">Overview</button>
 </nav>
 
-<nav class="timeline" id="timeline" aria-label="The 100 days">
+<nav class="timeline" id="timeline" aria-label="The 100 days" data-i18n-aria="timeline.aria">
   <span class="tl-start"></span>
   <div class="tl-track">
     <span class="tl-marker"><b class="tl-now"></b></span>
@@ -91,15 +93,15 @@
 <section class="day" id="day" aria-hidden="true">
   <div class="day-scrim" data-close></div>
   <article class="panel" role="dialog" aria-labelledby="d-day">
-    <button class="back" data-close><svg class="arr" viewBox="0 0 15 10" aria-hidden="true"><path d="M14 5H1.5M5 1 1 5l4 4"/></svg><span>Back to the garden</span></button>
+    <button class="back" data-close><svg class="arr" viewBox="0 0 15 10" aria-hidden="true"><path d="M14 5H1.5M5 1 1 5l4 4"/></svg><span data-i18n="back">Back to the garden</span></button>
     <p class="d-eyebrow" id="d-day"></p>
     <p class="d-date" id="d-date"></p>
     <figure class="d-sketch"><img id="d-sketch" alt=""></figure>
     <h2 class="d-title" id="d-title"></h2>
     <p class="d-note" id="d-note"></p>
     <nav class="d-nav">
-      <button id="d-prev" aria-label="Previous day"><svg class="arr" viewBox="0 0 15 10" aria-hidden="true"><path d="M14 5H1.5M5 1 1 5l4 4"/></svg><span>Previous</span></button>
-      <button id="d-next" aria-label="Next day"><span>Next</span><svg class="arr right" viewBox="0 0 15 10" aria-hidden="true"><path d="M1 5h12.5M10 1l4 4-4 4"/></svg></button>
+      <button id="d-prev" aria-label="Previous day" data-i18n-aria="prev.aria"><svg class="arr" viewBox="0 0 15 10" aria-hidden="true"><path d="M14 5H1.5M5 1 1 5l4 4"/></svg><span data-i18n="prev">Previous</span></button>
+      <button id="d-next" aria-label="Next day" data-i18n-aria="next.aria"><span data-i18n="next">Next</span><svg class="arr right" viewBox="0 0 15 10" aria-hidden="true"><path d="M1 5h12.5M10 1l4 4-4 4"/></svg></button>
     </nav>
   </article>
 </section>
@@ -109,20 +111,21 @@
   <div class="intro-dust" aria-hidden="true"></div>
   <div class="intro-bf small b1" aria-hidden="true"></div>
   <div class="intro-bf small b2" aria-hidden="true"></div>
+  <button type="button" class="lang lang-intro" id="lang-intro" data-i18n="lang.label" data-i18n-aria="lang.aria" aria-label="Switch to Chinese">中文</button>
   <div class="intro-card">
     <div class="intro-bf main" aria-hidden="true"></div>
-    <p class="intro-kicker">Keyi's Garden</p>
-    <h1 id="intro-title">You are a butterfly,<br><em>entering my garden.</em></h1>
-    <p class="intro-lede">Every flower holds one frame from one of my days.</p>
-    <p class="intro-lede">Drift slowly. Rest on the ones that call to you,<br>and wherever you land, the garden wakes in colour.</p>
-    <p class="intro-guide"><span class="g-desk"><span class="grp"><em>Mouse / Trackpad</em><span class="grp-t"><span class="ln">Drag to move around the garden</span><span class="ln">Scroll to zoom</span><span class="ln">Click to wake the flowers</span></span></span><span class="grp"><em>Keyboard</em><span class="grp-t"><span class="ln"><b>&uarr; &darr; &larr; &rarr;</b> move around the garden</span><span class="ln">Scroll to zoom</span></span></span></span><span class="g-touch"><span class="grp"><em>Touch</em><span class="grp-t"><span class="ln">Drag to move around the garden</span><span class="ln">Pinch to zoom</span><span class="ln">Tap a flower to wake it</span></span></span></span></p>
-    <button id="enter" class="intro-cta" type="button"><span>Fly into the Garden</span></button>
+    <p class="intro-kicker" data-i18n="intro.kicker">Keyi's Garden</p>
+    <h1 id="intro-title" data-i18n-html="intro.h1">You are a butterfly,<br><em>entering my garden.</em></h1>
+    <p class="intro-lede" data-i18n="intro.l1">Every flower holds one frame from one of my days.</p>
+    <p class="intro-lede" data-i18n-html="intro.l2">Drift slowly. Rest on the ones that call to you,<br>and wherever you land, the garden wakes in colour.</p>
+    <p class="intro-guide" id="intro-guide"></p>
+    <button id="enter" class="intro-cta" type="button"><span data-i18n="intro.go">Fly into the Garden</span></button>
     <div class="intro-alt" id="intro-alt">
-      <button type="button" class="alt-toggle" id="alt-toggle" aria-expanded="false" aria-controls="alt-panel">Not comfortable with butterflies?</button>
+      <button type="button" class="alt-toggle" id="alt-toggle" aria-expanded="false" aria-controls="alt-panel" data-i18n="intro.alt">Not comfortable with butterflies?</button>
       <div class="alt-stack">
         <div class="alt-panel" id="alt-panel" aria-hidden="true">
-          <p>You can drift through the garden as a tiny speck of dust instead.</p>
-          <button type="button" class="alt-go" id="enter-dust" tabindex="-1">Explore as Dust</button>
+          <p data-i18n="intro.dust">You can drift through the garden as a tiny speck of dust instead.</p>
+          <button type="button" class="alt-go" id="enter-dust" tabindex="-1" data-i18n="intro.dust.go">Explore as Dust</button>
         </div>
       </div>
     </div>
@@ -131,8 +134,8 @@
 
 <div class="nogl" id="nogl"><p></p></div>
 
-<script src="data.js?v=202612030717"></script>
-<script src="config.js?v=202612030717"></script>
-<script type="module" src="./src/main.js?v=202612030717"></script>
+<script src="data.js?v=202612072216"></script>
+<script src="config.js?v=202612072216"></script>
+<script type="module" src="./src/main.js?v=202612072216"></script>
 </body>
 </html>

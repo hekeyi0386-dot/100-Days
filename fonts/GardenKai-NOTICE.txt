@@ -1,0 +1,4 @@
+GardenKai-Regular.ttf is a small subset (only the characters this site uses) cut from LXGW WenKai (霞鹜文楷),
+Copyright The LXGW WenKai Project Authors, licensed under the SIL Open Font License 1.1.
+Source: https://github.com/lxgw/LxgwWenKai
+Rebuild it after adding Chinese titles or captions:  python3 tools/subset_cjk.py path/to/LXGWWenKai-Regular.ttf

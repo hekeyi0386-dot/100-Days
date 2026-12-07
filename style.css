@@ -474,3 +474,26 @@ body.intro-open .hint,body.coaching .hint,body.focusing .hint{opacity:0;pointer-
 
 /* the idle reminder leaves quickly (but not abruptly) as soon as the visitor moves again */
 .hint.gone.quick{transition:opacity .28s ease,transform .28s ease,visibility 0s .28s}
+
+/* ---------- English / 中文 ---------- */
+.lang{all:unset;cursor:pointer;box-sizing:border-box;padding:3px 10px 2px;border-radius:99px;font-size:13px;letter-spacing:.04em;color:#8a6a58;
+  box-shadow:inset 0 0 0 1px rgba(138,106,88,.3);transition:color .3s,transform .4s cubic-bezier(.2,.8,.2,1),text-shadow .4s ease,box-shadow .4s ease}
+.lang:hover,.lang:focus-visible{color:#2b2410;transform:scale(1.07);box-shadow:inset 0 0 0 1px rgba(214,168,60,.7);
+  text-shadow:0 0 1px rgba(255,200,40,.95),0 0 6px rgba(255,214,60,.9),0 0 14px rgba(255,208,50,.7)}
+.topright{grid-template-areas:"exits lang now" ". . awake";grid-template-columns:auto auto auto}
+.topright .lang{grid-area:lang;align-self:center}
+.lang-intro{position:absolute;top:clamp(16px,3vh,28px);right:clamp(16px,2.8vw,40px);z-index:2;background:rgba(255,252,242,.7)}
+@media (max-width:760px){.topright{grid-template-areas:"now" "exits" "lang" "awake";grid-template-columns:auto}.topright .lang{justify-self:end}}
+body.lang-zh .lang{letter-spacing:.06em}
+
+/* 中文: a gentle hand-written Kai face (LXGW WenKai, cut down to the characters used), then the system's own Kai / Song */
+@font-face{font-family:"Garden Kai";src:url("fonts/GardenKai-Regular.ttf") format("truetype");font-weight:400;font-style:normal;font-display:swap;unicode-range:U+2E80-9FFF,U+3000-303F,U+FF00-FFEF,U+2010-2027}
+body.lang-zh{--display:"Mystery Quest","Garden Kai","Kaiti SC","STKaiti","KaiTi","Songti SC","Noto Serif CJK SC",serif;--body:"Comic Neue","Garden Kai","Kaiti SC","STKaiti","KaiTi","PingFang SC","Noto Sans CJK SC",sans-serif}
+body.lang-zh .intro h1,body.lang-zh .intro-kicker,body.lang-zh .title h1,body.lang-zh .d-title,body.lang-zh .hint-title,body.lang-zh .confirm-card h2,body.lang-zh .grp em,body.lang-zh .intro-cta{font-family:"Garden Kai","Kaiti SC","STKaiti","KaiTi",var(--display)}
+body.lang-zh .intro h1{font-size:clamp(34px,min(5.4vw,8.2vh),64px);line-height:1.22;letter-spacing:.02em}
+body.lang-zh .intro-cta{font-size:26px;letter-spacing:.12em}
+body.lang-zh .intro-lede,body.lang-zh .intro-guide,body.lang-zh .hint,body.lang-zh .d-note,body.lang-zh .alt-panel p{letter-spacing:.04em;line-height:1.75}
+body.lang-zh .exits,body.lang-zh .views button,body.lang-zh .back,body.lang-zh .d-nav button{letter-spacing:.08em}
+body.lang-zh .alt-toggle{font-size:15px;letter-spacing:.08em}
+body.lang-zh .alt-go{font-size:16px;letter-spacing:.08em}
+body.lang-zh .intro-guide .grp em{font-size:18px}
