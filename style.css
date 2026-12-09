@@ -480,7 +480,7 @@ body.intro-open .hint,body.coaching .hint,body.focusing .hint{opacity:0;pointer-
   box-shadow:inset 0 0 0 1px rgba(138,106,88,.3);transition:color .3s,transform .4s cubic-bezier(.2,.8,.2,1),text-shadow .4s ease,box-shadow .4s ease}
 .lang:hover,.lang:focus-visible{color:#2b2410;transform:scale(1.07);box-shadow:inset 0 0 0 1px rgba(214,168,60,.7);
   text-shadow:0 0 1px rgba(255,200,40,.95),0 0 6px rgba(255,214,60,.9),0 0 14px rgba(255,208,50,.7)}
-.topright{grid-template-areas:"exits lang now" ". . awake";grid-template-columns:auto auto auto}
+.topright{grid-template-areas:"exits now lang" ". awake awake";grid-template-columns:auto auto auto}
 .topright .lang{grid-area:lang;align-self:center}
 .lang-intro{position:absolute;top:clamp(16px,3vh,28px);right:clamp(16px,2.8vw,40px);z-index:2;background:rgba(255,252,242,.7)}
 @media (max-width:760px){.topright{grid-template-areas:"now" "exits" "lang" "awake";grid-template-columns:auto}.topright .lang{justify-self:end}}
